@@ -1,0 +1,34 @@
+import { Navigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { Loader2 } from "lucide-react";
+
+interface ProtectedRouteProps {
+  children: React.ReactNode;
+  allowedRoles?: ("admin" | "job_seeker")[];
+}
+
+export default function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) {
+  const { user, role, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!user) return <Navigate to="/" replace />;
+
+  if (allowedRoles && !role) {
+    return <Navigate to="/" replace />;
+  }
+
+  if (allowedRoles && role && !allowedRoles.includes(role)) {
+    // Redirect job seekers to their default page
+    if (role === "job_seeker") return <Navigate to="/jobs" replace />;
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return <>{children}</>;
+}
